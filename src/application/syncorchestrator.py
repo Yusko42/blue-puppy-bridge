@@ -20,7 +20,7 @@ class SyncOrchestrator:
         self._notification_src = notification_src
         self._processed_repo = _processed_repo
 
-    def run_cycle(self, domain: str, count: int, channels: dict): # Каналы от Scheduler -> SettingsProvider
+    def run_cycle(self, domain: str, count: int, channels: list): # Каналы от Scheduler -> SettingsProvider
         posts = self._vk_fetcher.fetch_posts(domain, count) # List of Post objects
         for p in posts:
             # 1) Try to reserve/insert processed_post atomically
@@ -38,11 +38,11 @@ class SyncOrchestrator:
                 self._processed_repo.save(pp)
 
             # 2) prepare payload
-            payload = self._post_processor.process_post(p) # Array of payloads
+            payloads = self._post_processor.process_post(p) # Array of payloads
 
             # 3) publish to channels (parallel, but collect per-channel results)
             for channel in channels:
-                results = self._tg_publisher.send_post(channel, payload)
+                results = self._tg_publisher.publish_post(channel, payloads) 
 
             # 4) write per-channel results
             for r in results:

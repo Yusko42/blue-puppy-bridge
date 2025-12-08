@@ -21,7 +21,7 @@ class IVkClient(ABC):
         pass
 
     @abstractmethod
-    def get_video_from_vk(self, owner_id: str, video_id: str, access_key: str) -> str:
+    def get_video_from_vk(self, owner_id: str, video_id: str, access_key = None) -> str:
         pass
 
     @abstractmethod

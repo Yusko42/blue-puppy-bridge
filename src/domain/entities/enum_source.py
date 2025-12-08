@@ -12,8 +12,8 @@ class AttachmentType(Enum):
     LINK = 'link'
 
 class TgMediaType(Enum):
-    PHOTO = 'photo'
-    VIDEO = 'video'
+    TEXT = "text"
+    MEDIA_ALBUM = "media_album"
     ANIMATION = 'animation'
     DOC = 'document'
     POLL = 'poll'

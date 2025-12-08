@@ -186,3 +186,35 @@ class TextSplitter:
             adjusted.append(adjusted_entity)
         
         return adjusted
+
+# Итератор нужен для раздачи уникальных чанков различным Payload, вне зависимости от их количества
+class TextIterator:
+    """Итератор по частям текста для последовательного использования"""
+    def __init__(self, text: str, entities: List[TextEntity], has_media: bool):
+        self.text = text
+        self.entities = entities
+        self.has_media = has_media
+        self.splitter = TextSplitter()
+        self.chunks = self.splitter.split_text(text, entities, has_media)
+        self.current_index = 0
+    
+    def has_next(self) -> bool:
+        return self.current_index < len(self.chunks)
+    
+    def get_next(self) -> Optional[TextChunk]:
+        if not self.has_next():
+            return None
+        chunk = self.chunks[self.current_index]
+        self.current_index += 1
+        return chunk
+    
+    def peek_next(self) -> Optional[TextChunk]:
+        if self.has_next():
+            return self.chunks[self.current_index]
+        return None
+    
+    def reset(self):
+        self.current_index = 0
+    
+    def get_all(self) -> List[TextChunk]:
+        return self.chunks.copy()

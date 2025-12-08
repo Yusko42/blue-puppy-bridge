@@ -56,13 +56,13 @@ class VkFetcher(IVkFetcher):
             created_at = raw.get("date")
 
             if post_id is None:
-                logger.warning("Post missing 'id'")
+                logger.warning("Post missing 'id'. Post has been discarded.")
                 return None
             if vk_group_id is None:
-                logger.warning("Post missing 'owner_id'")
+                logger.warning(f"Post missing 'owner_id'. Post {post_id} has been discarded.")
                 return None
             if created_at is None:
-                logger.warning("Post missing 'date'")
+                logger.warning(f"Post missing 'date'. Post {post_id} has been discarded.")
                 return None
 
             text = raw.get("text", "")
@@ -120,14 +120,14 @@ class VkFetcher(IVkFetcher):
             elif type == AttachmentType.POLL:
                 meta = raw.get("poll")
             else:
-                logger.debug(f"Unsupported attachment type: {type}") # For other types
+                logger.debug(f"Unsupported attachment type: {type}.") # For other types
                 return None
                         
             if url or meta:
                 return Attachment(type, url, meta)
         
         except Exception as e:
-            logger.warning(f"Failed to process attachment: {e}")
+            logger.warning(f"Failed to process attachment: {e}.")
         return None
 
     def _get_photo_url(self, attachment: dict) -> Optional[str]:
