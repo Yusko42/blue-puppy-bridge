@@ -1,30 +1,37 @@
-from domain.entities.config import Config
-from domain.entities.enum_source import Platform
+import json
+import os
+from pathlib import Path
 
-from datetime import datetime
+from domain.entities.config.config import *
+from domain.ports.repositories.i_configrepository import IConfigRepository
 
-class ConfigRepository:
-    def __init__(self, start_time: datetime = datetime.now()):
-        self._config = Config(start_time)
+from dataclasses import asdict
 
-    def set_sync_period(self, period: int):
-        self._config.sync_period = period
-    def set_start_time(self, time: datetime):
-        self._config.start_time = time
-    # Предполагаем, что SettingsController проверил токен на валидность и получил эти данные, а ConfigRepo просто передаёт эти данные
-    def set_vk_token(self, access_token: str, channel_name: str, channel_id: str):
-        self._config.set_channel(access_token, Platform.VK, channel_name, channel_id)
-    def set_tg_token(self, access_token: str, channel_name: str, channel_id: str):
-        self._config.set_channel(access_token, Platform.TG, channel_name, channel_id)
+from datetime import timezone
 
-    def get_sync_period(self) -> int:
-        return self._config.sync_period
-    def get_start_time(self) -> datetime:
-        return self._config.start_time
-    def get_vk_token(self):
-        if (self._config.vk_channel):
-            return self._config.vk_channel.get_token()
-    # Предполагаем, что знаем, какой id нужного нам канала
-    def get_tg_token(self, channel_id: str):
-        if (self._config.tg_channels[channel_id]):
-            return self._config.tg_channels[channel_id].get_token()
+class ConfigRepository(IConfigRepository):
+    def __init__(self, path: Path):
+        self._path = path
+         # ensure file exists with an empty default config
+        if not self._path.exists():
+            cfg = AppConfig(start_time=datetime.now(timezone.utc))
+            self.save(cfg)
+
+    def load(self) -> AppConfig:
+        if not self._path.exists():
+            raise FileNotFoundError("Config file not found")
+
+        with open(self._path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        return AppConfig.from_dict(data)
+
+    def save(self, config: AppConfig) -> None:
+        tmp = self._path.with_suffix(self._path.suffix + ".tmp")
+        data = config.to_dict()
+        # atomic write
+        with tmp.open("w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        tmp.replace(self._path)

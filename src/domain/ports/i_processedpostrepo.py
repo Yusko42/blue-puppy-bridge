@@ -1,27 +1,24 @@
 from domain.entities.processedpost import ProcessedPost
 from domain.entities.enum_source import Status, ChannelResultStatus
 
+from typing import Optional
 from abc import ABC, abstractmethod
 
 class IProcessedPostRepository(ABC):
     @abstractmethod
-    def __init__(self, session_factory):
-        pass
-
-    @abstractmethod
-    def insert_if_not_exists(self, post_id: str, payload_hash: str | None = None) -> bool:
-        pass
+    def insert_if_not_exists(self, post_id: str) -> bool:
+        raise NotImplementedError
 
     @abstractmethod
     def save(self, pp: ProcessedPost):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
-    def load(self, post_id: str) -> ProcessedPost | None:
-        pass
+    def load(self, post_id: str) -> Optional[ProcessedPost]:
+        raise NotImplementedError
 
     @abstractmethod
-    def mark_channel_result(self, post_id: str, chat_id: str,
-        status: ChannelResultStatus,
-        msg_id=None, error=None):
-        pass
+    def mark_channel_result(self, post_id: str, chat_id: str, 
+        status: ChannelResultStatus, msg_id: Optional[str], 
+        error: Optional[str]):
+        raise NotImplementedError

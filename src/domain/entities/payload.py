@@ -1,6 +1,9 @@
+from domain.entities.enum_source import TgMediaType
+from .text import TextEntity
+
 from dataclasses import dataclass, field
 from typing import List, Optional
-from attachment import Attachment
+from .attachment import Attachment
 
 @dataclass
 class Poll:
@@ -12,10 +15,10 @@ class Poll:
 """ DTO поста: для отправки в Telegram """
 @dataclass
 class Payload:
-    text: str = ""                                  # Text from the post
-    entities: list  = field(default_factory=list)   # List of entities (such as links in text)  
-    media_group: Optional[List[Attachment]] = None  # List of attachments
-    #media_type: str = ""                            # Type of attachments (photo, video, etc)
+    media_type: TgMediaType                                     # Type of attachments (media_album, doc, poll, etc.)
+    text: str = ""                                              # Text from the post
+    entities: List[TextEntity]  = field(default_factory=list)   # List of entities (such as links in text)  
+    media_group: List[Attachment] = field(default_factory=list) # List of attachments
     poll: Optional[Poll] = None
 
     def is_empty(self) -> bool:

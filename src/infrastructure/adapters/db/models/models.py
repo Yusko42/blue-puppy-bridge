@@ -1,7 +1,8 @@
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.ext.mutable import MutableList
 from sqlalchemy import String, Integer, Text, JSON, ForeignKey, UniqueConstraint
-from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timezone
+from typing import Optional
 
 
 class Base(DeclarativeBase):
@@ -12,16 +13,15 @@ class ProcessedPostDB(Base):
     __tablename__ = "processed_posts"
 
     post_id: Mapped[str] = mapped_column(String, primary_key=True)
-    started_at: Mapped[str] = mapped_column(String, nullable=False)
-    finished_at: Mapped[str] = mapped_column(String, nullable=True)
 
-    attempts: Mapped[int] = mapped_column(Integer, default=0)
-    payload_hash: Mapped[str | None] = mapped_column(String, nullable=True)
+    meta: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
 
-    status: Mapped[str | None] = mapped_column(String, nullable=True)
-    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    #payload_hash: Mapped[str | None] = mapped_column(String, nullable=True)
+    last_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    status: Mapped[Optional[str]] = mapped_column(String, nullable=True)
 
-    meta: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    started_at: Mapped[str] = mapped_column(String, nullable=False)  # ISO datetime
+    finished_at: Mapped[Optional[str]] = mapped_column(String, nullable=True)  # ISO datetime or null
 
     # relationship to channel results
     channel_results: Mapped[list["ChannelResultDB"]] = relationship(
@@ -35,14 +35,17 @@ class ChannelResultDB(Base):
     __tablename__ = "channel_results"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    post_id: Mapped[str] = mapped_column(ForeignKey("processed_posts.post_id"), nullable=False)
+    post_id: Mapped[str] = mapped_column(ForeignKey("processed_posts.post_id", ondelete="CASCADE"), nullable=False)
     chat_id: Mapped[str] = mapped_column(String, nullable=False)
 
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[str] = mapped_column(String, nullable=False)
-    tg_message_id: Mapped[str | None] = mapped_column(String)
-    error: Mapped[str | None] = mapped_column(Text)
+    tg_message_ids: Mapped[Optional[list]] = mapped_column(MutableList.as_mutable(JSON), nullable=True)  # list of message ids
+    error: Mapped[Optional[str]] = mapped_column(Text)
 
-    created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.utcnow().isoformat())
+    payload_results: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)  # list of payload-result dicts
+
+    created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.now(timezone.utc).isoformat())
 
     post: Mapped["ProcessedPostDB"] = relationship(back_populates="channel_results")
 

@@ -1,19 +1,8 @@
+from domain.entities.text import TextChunk, TextEntity
+
 from typing import List, Tuple, Optional
 from dataclasses import dataclass
 import re
-
-@dataclass
-class TextEntity:
-    type: str
-    offset: int
-    length: int
-    url: Optional[str] = None  # Только для text_link
-
-@dataclass
-class TextChunk:
-    text: str
-    entities: List[TextEntity]
-    is_last_chunk: bool = False
 
 class VkTextParser:
     """Парсит текст VK, извлекает ссылки и преобразует их в Telegram-сущности"""

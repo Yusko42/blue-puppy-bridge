@@ -1,0 +1,10 @@
+{
+  "sync_period": 60,
+  "vk_token": "supermariocove",
+  "vk_channel": "supermariocove",
+  "tg_token": "bbbbbbbbbbb",
+  "tg_channels": [
+    "xxx"
+  ],
+  "posts_limit": 5
+}

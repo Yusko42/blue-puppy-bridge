@@ -21,11 +21,13 @@ class TgMediaType(Enum):
 class Status(Enum):
     PENDING = "PENDING"
     PROCESSING = "PROCESSING"
-    SUCCESS = "SUCCESS"     # In process (not every post were sent) 
+    SUCCESS = "SUCCESS"
     FAILED = "FAILED"
     PARTIAL = "PARTIAL"     # Some post were sent, not every post
 
 class ChannelResultStatus(Enum):
     PENDING = "PENDING"
+    PROCESSING = "PROCESSING"
     OK = "OK"
     FAILED = "FAILED"
+    PARTIAL = "PARTIAL"

@@ -1,19 +1,21 @@
+from .textsplitter import VkTextParser, TextSplitter, TextIterator
 from domain.entities.post import Post
 from domain.entities.payload import Payload, Poll
-from domain.entities.enum_source import TgMediaType
-from textsplitter import VkTextParser, TextSplitter, TextEntity, TextChunk, TextIterator
+from domain.entities.enum_source import TgMediaType, AttachmentType
 from domain.entities.attachment import Attachment
+from domain.ports.i_logrecorder import ILogRecorder
 
 from typing import List, Dict, Optional
 
-import logger # TODO: реализовать!
+#import logger # TODO: подставить своё решение! Через __init__?
 
 class PostProcessor:
     MAX_PER_GROUP = 10
 
-    def __init__(self):
+    def __init__(self, logger: Optional[ILogRecorder] = None):
         self.parser = VkTextParser()
         self.splitter = TextSplitter()
+        self.logger = logger
 
     """ Разбиваем пост на сообщения, если необходимо. Возвращаем List[Payload] """    
     def process_post(self, post: Post) -> List['Payload']:
@@ -36,7 +38,7 @@ class PostProcessor:
                 media_groups.pop('photo', None)
                 media_groups.pop('video', None)
         
-        # 2: Остальные типы медиа (документы, ссылки, опросы)
+        # 2: Остальные типы медиа (документы, ссылки, опросы, gif-анимации)
         # Каждый Payload с таким медиа получает по куску текста
         payloads.extend(self._process_other_media(text_iterator, media_groups))
         
@@ -52,12 +54,13 @@ class PostProcessor:
             'video': [],
             'doc': [],
             'poll': [],
-            'link': []
+            #'link': []
         }
         
         for attachment in attachments:
-            if attachment.type in groups:
-                groups[attachment.type.value].append(attachment)
+            key = attachment.type.value
+            if key in groups:
+                groups[key].append(attachment)
         
         return groups
     
@@ -69,7 +72,7 @@ class PostProcessor:
 
         # Создаём Payload для каждой групппы из 10 элементов
         for media_group in media_groups:
-            if text_iterator.has_next:
+            if text_iterator.has_next():
                 chunk = text_iterator.get_next()
                 if chunk:
                     text = chunk.text
@@ -109,10 +112,22 @@ class PostProcessor:
     def _process_other_media(self, text_iterator: TextIterator, 
                             media_groups: Dict[str, List[Attachment]]) -> List[Payload]:
         """Обработка документов, ссылок, опросов"""
-        payloads = []
+        payloads: List[Payload] = []
         
         for media_type, media_list in media_groups.items():
             for media in media_list:
+                # Обработка ссылки: добавляем её в последний payload
+                #if media_type == 'link':
+                #    if media.meta: 
+                #        url = media.meta.get("url")
+                #        last_payload = payloads[len(payloads)-1].media_group
+                #        if url and last_payload:
+                #            last_payload.append(
+                #                Attachment(
+                #                    type=AttachmentType.LINK,
+                #                    url=url
+                #                )
+                #            )
                 # Обработка опроса отдельно
                 if media_type == 'poll':
                     poll_payload = self._create_poll_payload(media)
@@ -132,7 +147,7 @@ class PostProcessor:
                 
                 # Определяем анимацию по типу файла и его размеру
                 is_gif = self._is_gif_attachment(media)
-                
+
                 payload = Payload(
                     text=text,
                     entities=entities,
@@ -153,6 +168,9 @@ class PostProcessor:
         
         return (ext == "gif" and size is not None and 
                 isinstance(size, (int, str)) and int(size) < 50000000)  # 50MB - лимит Telegram
+    
+    def _is_link_attachment(self, media: Attachment) -> bool:
+        return True if media.type == AttachmentType.LINK else False
 
     
     def _create_poll_payload(self, media: Attachment) -> Optional[Payload]:
@@ -178,12 +196,14 @@ class PostProcessor:
 
         # Проверяем количество опций (Telegram: 2-10)
         if len(options) < 2 or len(options) > 10:
-            logger.warning(f"Poll has invalid options count: {len(options)}")
+            if self.logger:
+                self.logger.warning(f"Poll has invalid options count: {len(options)}")
             return None
         
         # Проверяем длину вопроса (Telegram: max 300 символов)
         if len(question) > 300:
-            logger.warning(f"Poll question is too long: {len(question)} chars")
+            if self.logger:
+                self.logger.warning(f"Poll question is too long: {len(question)} chars")
             question = question[:297] + "..."
 
         payload = Payload(
