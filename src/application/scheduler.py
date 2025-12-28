@@ -9,13 +9,11 @@ from domain.ports.i_settingsprovider import ISettingsProvider
 from application.postprocessor import PostProcessor
 from application.statussyncservice import StatusSyncService
 
+# TODO: обёртку вынести из application
 from infrastructure.adapters.vkfetcher import VkFetcher
 
 from .syncorchestrator import SyncOrchestrator
 import threading
-
-from infrastructure.tg_client import TgClient
-from infrastructure.vk_client import VkClient
 
 from domain.entities.config.config import AppConfig
 from typing import Optional, Tuple

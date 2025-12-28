@@ -1,4 +1,6 @@
-from domain.ports.repositories.i_logrepository import ILogRepository
+# NOTE: неактуально, пока что вся логика доступа к логу - в adapters.logrecorder
+
+"""from domain.ports.repositories.i_logrepository import ILogRepository
 import logging
 import json
 
@@ -58,4 +60,4 @@ class LogRepository(ILogRepository):
         self._write("INFO", msg, **ctx)
 
     def error(self, msg: str, **ctx):
-        self._write("ERROR", msg, **ctx)
+        self._write("ERROR", msg, **ctx)"""

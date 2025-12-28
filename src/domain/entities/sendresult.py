@@ -7,7 +7,7 @@ from typing import Optional
 # (как раз в рамках ответственности TgPublisher). То есть, в Orchestrator запускается цикл отправки сообщений по channel_id и post_id
 # и каждый вызов метода TgPub выдаёи PayloadResult, который можно будет прикрепить в соответствующее место в ProcessedPost (с ) и...
 
-#а, его можно удалить лол. все равно PayloadResult создается в рамках PP, а эти данные ну просто передадим в функцию у PP пахахх 
+# NOTE #2: удалено. все равно PayloadResult создается в рамках PP, а эти данные ну просто передадим в функцию у PP пахахх 
 #@dataclass
 #class SendResult:
 #    """Результат отправки одного Payload"""

@@ -1,6 +1,6 @@
 # NOTE: слишком похожая конструкция на LogRecorder. Может, только что-то одно оставить?
 
-from abc import ABC, abstractmethod
+# from abc import ABC, abstractmethod
 
 #class ILogRepository(ABC):
 #    @abstractmethod
