@@ -8,6 +8,8 @@ from infrastructure.vk_client import VkClient
 
 from domain.entities.token import Token
 
+# TODO: шифровать передаваемые токены либо подтягивать/загружать в окружение для безопасности
+
 class SettingsController:
     def __init__(self, cfg_repo: ConfigRepository):
         self._repo = cfg_repo
